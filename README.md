@@ -64,6 +64,24 @@ During training on my local device Mac, It could not use the dynamic 4-bit quant
 Fine-tuning on a few hundreds data points is generally not recommended as it is prone to overfitting, however there are hyperparamters choices that could help reduce that possibility. For example, eval_stratgey and eval_steps matters because that determines how many validation points with which we choose the best checkpoint that gets loaded at the end. Learning rate is also important as we don't want it to be too low due to model not learning esp given limited datasets nor too high due to wild oscillations and swings in loss curve. Many other hyperparamters chosen in this code also matters, but the idea is they have to be intentionally set (or tuned) based on the what we are working with.
 
 
+### Training result
+
+On running the training script which lasted for about 4.4 hours on my device. Few things were clear:
+- Validation loss never rose suggesting no overfitting occured
+- Validation loss declined very slowly, mostly levelling off, suggesting we may need more data points
+- There was a gap of 0.27 between training loss (1.32) and validation loss (1.59) which is normal, a widening gap with a flat validation loss would suggest overfitting
+
+
+### Mergining trained weights back to base weights
+
+
+MLX 4-bit base + LoRA → float16 (merged) → BF16 GGUF → q4_k_m 
+
+MLX being the what Unsloth uses on my MAC, and q4_k_m is llama.cpp's scheme.
+
+
+I could not run many experimentations/ablation due to computational constraints resuilting in slow and memory-consuming, hence, i am gonna have to settle for the initial training run for simplicity.
+
 
 ### Things to watch out for 
 - Overfitting: when training loss improves while validation climbs
@@ -77,3 +95,7 @@ Fine-tuning on a few hundreds data points is generally not recommended as it is 
 Evaluation is just as important (if not more) than the training or fine-tuning itself. So it is very important to carefully choose the metrics that would be used in evaluation. 
 
 The metric to be choosen has to be evaluated itself (evaluate the evaluation), and the metric has to be task-specific. Different kind of metrics are suitable to different kind of tasks, for example F1 Score and exact accuracy is good for classification task, LLM-as-a-judge and human evaluation for generation task when optimizing for human preferences, and BLUE and ROGUE when not.
+
+
+Also, since for fair comparison, the base model (Qwen3-4B) will be converted to q4_k_m GGUF.
+Also it is worth mentioing that a 4B would probably be wrong on proposed fix for an issue, amongs other things, but this project is just to demonstrating how fine-tuning a small model on a few examples can outperform the base model for a specific task especially on format, structure and tone which is typically why you would need to fine-tune.

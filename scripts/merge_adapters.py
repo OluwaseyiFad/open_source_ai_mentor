@@ -10,8 +10,9 @@ max_seq_len = 8192
 model, tokenizer = FastModel.from_pretrained(
     model_name=str(chckpoint_path),
     max_seq_length=max_seq_len,
-    dtype=torch.bfloat16,
-    load_in_4bit=False,  # Use False for lossless 16-bit merge
+    # dtype=torch.bfloat16,
+    dtype="float16",  # On Mac, Unsloth uses MLX which does not recognize PyTorch dtypes 
+    load_in_4bit=False,
 )
 
 # Merge trained weights into based base model
